@@ -1367,8 +1367,8 @@ class LanceDataset(pa.dataset.Dataset):
     @property
     def features(self) -> str:
         """
-        The features this version of the dataset has enabled, relative to the
-        nearest edition.
+        The features this version of the dataset has enabled, relative to
+        its edition.
 
         Examples
         --------
@@ -1377,11 +1377,11 @@ class LanceDataset(pa.dataset.Dataset):
         >>> ds = lance.write_dataset(
         ...     pa.table({"a": [1]}),
         ...     "memory://",
-        ...     edition="15",
+        ...     edition="17",
         ...     features=["stable_row_ids"],
         ... )
         >>> ds.features
-        '15 +stable_row_ids'
+        '17 +stable_row_ids'
         """
         return self._ds.features
 
@@ -7306,12 +7306,11 @@ class LanceDataset(pa.dataset.Dataset):
         disable: Optional[List[str]] = None,
     ) -> None:
         """
-        Move the dataset to another edition, or enable and disable features.
+        Move the dataset to an edition, or enable and disable features.
 
         This makes at most one commit, and none if there is nothing to change. It
         updates this dataset handle. Existing data files do not change. Moving to
-        an edition also changes the version of new data files, unless the dataset
-        already writes a newer one.
+        an edition also raises the version of new data files.
 
         Enabling a feature can stop older versions of Lance from reading or
         writing the dataset. Upgrade every client before calling this.
@@ -7319,10 +7318,12 @@ class LanceDataset(pa.dataset.Dataset):
         Parameters
         ----------
         edition : str, optional
-            The edition to move to, such as ``"15"``. Extra features that the
+            The edition to move to, such as ``"17"``. Extra features that the
             dataset has enabled are kept.
         enable : list of str, optional
             Names of features to enable. Features they depend on are enabled too.
+            So is ``pinned_features``, if versions of Lance before 17 would drop
+            one of them, unless you disable it in the same call.
         disable : list of str, optional
             Names of features to disable. This fails if a feature is still in use,
             is part of the edition, or can never be disabled.
@@ -7339,10 +7340,10 @@ class LanceDataset(pa.dataset.Dataset):
         --------
         >>> import lance
         >>> import pyarrow as pa
-        >>> ds = lance.write_dataset(pa.table({"a": [1]}), "memory://", edition="12")
-        >>> ds.update_features(edition="15", enable=["stable_row_ids"])
+        >>> ds = lance.write_dataset(pa.table({"a": [1]}), "memory://")
+        >>> ds.update_features(edition="17", enable=["stable_row_ids"])
         >>> ds.features
-        '15 +stable_row_ids'
+        '17 +stable_row_ids'
         """
         self._ds.update_features(edition, enable or [], disable or [])
 
@@ -8240,9 +8241,9 @@ def write_dataset(
         :meth:`LanceDataset.migrate_to_non_reusable_field_ids`.
     edition : str, optional
         The table edition to create or overwrite the dataset with, such as
-        ``"15"``. An edition is a set of features and a default data file version.
+        ``"17"``. An edition is a set of features and a default data file version.
         Every version of Lance from that number on can read and write the table. If
-        you omit it, the library default is used. Appending with an edition or
+        you omit it, the table has no edition. Appending with an edition or
         features is an error; use :meth:`LanceDataset.update_features`.
     features : list of str, optional
         Features to enable when creating or overwriting the dataset, in addition
