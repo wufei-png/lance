@@ -595,6 +595,13 @@ mod tests {
                 .contains("needs feature decimal32_and_decimal64"),
             "{error}"
         );
+        // No edition has the feature.
+        assert!(
+            error
+                .to_string()
+                .contains("Enable it with update_features(enable=[\"decimal32_and_decimal64\"])"),
+            "{error}"
+        );
         assert_eq!(files(), before);
 
         // The table accepts the same overwrite when the features can be enabled.
@@ -774,7 +781,8 @@ mod tests {
             error.to_string().contains(
                 "Creating a full-text index with covering columns needs features \
                  independent_covering_fields and object_metadata, which this table has not \
-                 enabled. Enable them with \
+                 enabled. Move the table to edition 15 with update_features(edition=\"15\"), \
+                 or enable only these features with \
                  update_features(enable=[\"independent_covering_fields\", \"object_metadata\"])"
             ),
             "{error}"
