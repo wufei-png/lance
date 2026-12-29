@@ -3553,6 +3553,7 @@ mod tests {
             .await
             .unwrap();
             if let RemapPath::Tagged = path {
+                crate::utils::test::covering::enable_covering(&mut dataset).await;
                 let original = stored_index(&dataset, "i_idx").await;
                 let field_ids: Vec<i32> = fields
                     .iter()

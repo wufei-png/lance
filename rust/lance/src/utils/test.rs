@@ -1223,7 +1223,6 @@ pub mod geo {
 
     use crate::Dataset;
     use crate::dataset::WriteParams;
-    use crate::dataset::WriteParams;
     use crate::dataset::optimize::CompactionOptions;
     use crate::index::DatasetIndexExt;
     use geoarrow_array::builder::LineStringBuilder;
